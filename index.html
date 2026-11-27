@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Baggli Glacier · Bouskoura</title>
-<meta name="description" content="Baggli Glacier à Bouskoura : glaces artisanales, parfums du Maroc, cornets et pots généreux. Composez votre glace et commandez sur WhatsApp.">
+<meta name="description" content="Baggli Glacier à Bouskoura : glaces artisanales premium, parfums classiques, exotiques et atypiques, cornets et pots généreux. Composez votre glace et commandez sur WhatsApp.">
 <meta name="theme-color" content="#FFF3E4">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -223,7 +223,7 @@ footer .logo{justify-content:center;margin-bottom:10px}
         <div>
           <span class="kicker"><i>✓</i> Ouvert tous les jours dès 11h</span>
           <h1>Une boule, deux boules… <em>trois</em> boules.</h1>
-          <p class="lead">Glaces artisanales, sorbets aux vrais fruits et saveurs du Maroc. Des portions généreuses, servies au cœur de Bouskoura.</p>
+          <p class="lead">Glaces artisanales premium : des grands classiques aux parfums qu'on ne trouve nulle part ailleurs, comme spéculoos ou réglisse. Des portions généreuses, au cœur de Bouskoura.</p>
           <div class="ctas">
             <a class="btn btn-pink" href="#composer">Composer ma glace</a>
             <a class="btn btn-ghost" href="#parfums">Voir les parfums</a>
@@ -246,8 +246,8 @@ footer .logo{justify-content:center;margin-bottom:10px}
         <div class="tabs" role="group" aria-label="Filtrer les parfums">
           <button type="button" data-f="all" aria-pressed="true">Tous</button>
           <button type="button" data-f="classique" aria-pressed="false">Classiques</button>
-          <button type="button" data-f="fruite" aria-pressed="false">Fruités</button>
-          <button type="button" data-f="maroc" aria-pressed="false">Saveurs du Maroc</button>
+          <button type="button" data-f="exotique" aria-pressed="false">Exotiques</button>
+          <button type="button" data-f="atypique" aria-pressed="false">Atypiques ✦</button>
         </div>
       </div>
       <div class="grid" id="grid"></div>
@@ -307,7 +307,7 @@ footer .logo{justify-content:center;margin-bottom:10px}
         <a class="stat" href="https://www.google.com/maps/place/Baggli+glacier+-+bouskoura/@33.4768207,-7.6036399,17z" target="_blank" rel="noopener" style="text-decoration:none">
           <b>45+</b><span>avis sur Google · laisse le tien ★</span>
         </a>
-        <div class="stat"><b>13</b><span>parfums en vitrine, dont 4 saveurs du Maroc</span></div>
+        <div class="stat"><b>14</b><span>parfums en vitrine, des classiques aux plus atypiques</span></div>
       </div>
     </div>
   </section>
@@ -348,25 +348,26 @@ footer .logo{justify-content:center;margin-bottom:10px}
 (function(){
   /* ====== reglages du glacier (a confirmer avec le client) ====== */
   var WA='212600000000';                       // numero WhatsApp du glacier
-  var PRICES={1:15,2:25,3:35};                 // prix par nombre de boules (DH)
-  var TOPS=[{id:'chantilly',n:'Chantilly',p:5},{id:'sauce',n:'Sauce chocolat',p:5},{id:'pista',n:'Éclats de pistache',p:8},{id:'cerise',n:'Cerise',p:3}];
+  var PRICES={1:25,2:45,3:60};                 // prix par nombre de boules (DH)
+  var TOPS=[{id:'chantilly',n:'Chantilly maison',p:8},{id:'sauce',n:'Sauce chocolat',p:8},{id:'pista',n:'Éclats de pistache',p:12},{id:'cerise',n:'Cerise amarena',p:6}];
   var HOURS=[['Lundi','11:00','00:00'],['Mardi','11:00','00:00'],['Mercredi','11:00','00:00'],['Jeudi','11:00','00:00'],['Vendredi','11:00','00:30'],['Samedi','11:00','00:30'],['Dimanche','11:00','00:00']];
   var F=[
+    {id:'stracia',n:'Stracciatella',d:'Crème fraîche et copeaux de chocolat noir.',c:'#FBF3E6',t:'classique',sp:'#3F241B'},
     {id:'pistache',n:'Pistache',d:'Pistache torréfiée, crémeuse et intense.',c:'#A8CF6B',t:'classique'},
     {id:'choco',n:'Chocolat noir',d:'Cacao 70 %, profond et fondant.',c:'#5A3426',t:'classique'},
-    {id:'vanille',n:'Vanille',d:'Vraies gousses de vanille, douceur pure.',c:'#F7E6B0',t:'classique'},
-    {id:'stracia',n:'Stracciatella',d:'Crème fraîche et copeaux de chocolat.',c:'#FBF3E6',t:'classique',sp:'#3F241B'},
-    {id:'caramel',n:'Caramel beurre salé',d:'Caramel maison, pointe de sel.',c:'#D98E3A',t:'classique'},
-    {id:'fraise',n:'Fraise',d:'Fraises bien mûres, en crème ou en sorbet.',c:'#FF6F91',t:'fruite'},
-    {id:'citron',n:'Citron',d:'Sorbet citron frais et acidulé.',c:'#FFE45C',t:'fruite'},
-    {id:'mangue',n:'Mangue',d:'Mangue gorgée de soleil.',c:'#FFAE3B',t:'fruite'},
-    {id:'rouges',n:'Fruits rouges',d:'Framboise, mûre et cassis.',c:'#C83560',t:'fruite'},
-    {id:'amlou',n:'Amlou',d:"Amande, huile d'argan et miel.",c:'#B97A4A',t:'maroc'},
-    {id:'menthe',n:'Thé à la menthe',d:'Le thé marocain, version glacée.',c:'#7FCBA2',t:'maroc'},
-    {id:'oranger',n:"Fleur d'oranger",d:'Le parfum des pâtisseries de fête.',c:'#FFD7B5',t:'maroc'},
-    {id:'datte',n:'Datte',d:'Dattes Medjool et touche de cannelle.',c:'#8A5A3B',t:'maroc'}
+    {id:'vanille',n:'Vanille',d:'Vraies gousses de vanille, douceur pure.',c:'#F7E6B0',t:'classique',sp:'#2B1A12'},
+    {id:'fraise',n:'Fraise',d:'Fraises bien mûres, en crème ou en sorbet.',c:'#FF6F91',t:'classique'},
+    {id:'caramel',n:'Caramel beurre salé',d:'Caramel maison, pointe de fleur de sel.',c:'#D98E3A',t:'classique'},
+    {id:'citron',n:'Citron',d:'Sorbet citron frais et acidulé.',c:'#FFE45C',t:'exotique'},
+    {id:'mangue',n:'Mangue',d:'Mangue gorgée de soleil.',c:'#FFAE3B',t:'exotique'},
+    {id:'passion',n:'Fruit de la passion',d:'Acidulé, parfumé, plein de vitamines.',c:'#F5C342',t:'exotique',sp:'#3A2A10'},
+    {id:'coco',n:'Noix de coco',d:'Crémeuse, douce, un air de vacances.',c:'#FFFDF8',t:'exotique',sp:'#D9CBB5'},
+    {id:'speculoos',n:'Spéculoos',d:'Biscuit caramélisé et cannelle, croquant fondant.',c:'#C68A4E',t:'atypique',sp:'#7A4A22'},
+    {id:'reglisse',n:'Réglisse',d:'Noire, intense, pour les palais curieux.',c:'#2A2228',t:'atypique'},
+    {id:'amlou',n:'Amlou',d:"Amande, huile d'argan et miel.",c:'#B97A4A',t:'atypique'},
+    {id:'oranger',n:"Fleur d'oranger",d:'Le parfum des pâtisseries de fête.',c:'#FFD7B5',t:'atypique'}
   ];
-  var TAGS={classique:'Classique',fruite:'Fruité',maroc:'Maroc'};
+  var TAGS={classique:'Classique',exotique:'Exotique',atypique:'Atypique'};
   var byId={};F.forEach(function(f){byId[f.id]=f});
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var NS='http://www.w3.org/2000/svg';
