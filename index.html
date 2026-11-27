@@ -9,12 +9,12 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{
   --cream:#FFF3E4; --cream-2:#FFE9D2; --paper:#FFFBF5;
   --choco:#3F241B; --choco-2:#6B4A3C;
-  --pink:#FF4F7E; --pink-soft:#FFC2D2;
+  --pink:#B07A32; --pink-soft:#F4DDBF; --noir:#151112;
   --pista:#9CCB5C; --mango:#FFAA2B; --lemon:#FFE15A; --mint:#7CCBA2;
   --line:rgba(63,36,27,.12);
   --r:22px;
@@ -31,8 +31,22 @@ h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1;le
 .btn{display:inline-flex;align-items:center;gap:.55em;padding:15px 24px;border-radius:999px;font-weight:700;text-decoration:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,background .2s;white-space:nowrap}
 .btn:hover{transform:translateY(-3px) rotate(-1deg)}
 .btn:active{transform:scale(.97)}
-.btn-pink{background:var(--pink);color:#fff;box-shadow:0 10px 0 -2px #C9295A,0 18px 30px -12px rgba(255,79,126,.7)}
-.btn-pink:hover{box-shadow:0 13px 0 -2px #C9295A,0 22px 34px -12px rgba(255,79,126,.75)}
+.btn-pink{background:var(--noir);color:#FFF6EA;box-shadow:0 10px 0 -2px #B07A32,0 18px 30px -12px rgba(21,17,18,.55)}
+.btn-pink:hover{box-shadow:0 13px 0 -2px #B07A32,0 22px 34px -12px rgba(21,17,18,.6)}
+.badge{width:54px;height:54px;border-radius:50%;background:var(--noir);box-shadow:0 0 0 2px var(--cream),0 0 0 4px #C9A063;display:grid;place-items:center;align-content:center;color:#fff;flex:none}
+.logo .badge b{font-family:"Great Vibes",cursive;font-weight:400;font-size:21px;letter-spacing:0;color:#fff;line-height:.9}
+.badge i{font-style:normal;font-family:"Great Vibes",cursive;font-size:10px;opacity:.85;line-height:1}
+.shops{display:inline-flex;background:var(--cream-2);border-radius:999px;padding:5px;margin-bottom:16px;flex-wrap:wrap}
+.shops button{padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px}
+.shops button[aria-pressed="true"]{background:var(--noir);color:#FFF6EA}
+.crea{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.crea a{background:var(--paper);border-radius:22px;padding:22px 18px;text-decoration:none;box-shadow:inset 0 0 0 2px var(--line);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .3s;display:block}
+.crea a:hover{transform:translateY(-6px) rotate(-.8deg);box-shadow:inset 0 0 0 2px var(--noir),var(--shadow)}
+.crea svg{width:64px;height:64px;margin-bottom:12px}
+.crea h3{font-size:21px}
+.crea p{font-size:14px;color:var(--choco-2);margin-top:4px}
+.crea a.feat{background:var(--noir);color:#FFF6EA}
+.crea a.feat p{color:rgba(255,246,234,.7)}
 .btn-ghost{background:var(--paper);box-shadow:inset 0 0 0 2px var(--choco)}
 .btn-wa{background:#1FAF55;color:#fff;box-shadow:0 10px 0 -2px #128A40}
 .btn[disabled]{opacity:.45;pointer-events:none}
@@ -120,7 +134,7 @@ section.block{padding:110px 0}
 
 /* composer */
 .composer{background:var(--paper);border-radius:34px;box-shadow:inset 0 0 0 2px var(--choco);display:grid;grid-template-columns:.85fr 1.15fr;overflow:hidden}
-.preview{background:radial-gradient(circle at 50% 38%,#FFE1EA 0,#FFD0DD 40%,#FFC2D2 100%);display:grid;place-items:center;padding:30px;position:relative;min-height:520px}
+.preview{background:radial-gradient(circle at 50% 38%,#FBEBD6 0,#F4DDBF 45%,#E9C99F 100%);display:grid;place-items:center;padding:30px;position:relative;min-height:520px}
 .preview svg{width:min(100%,300px);height:auto;overflow:visible;filter:drop-shadow(0 24px 24px rgba(63,36,27,.2))}
 .preview .price{position:absolute;top:22px;left:22px;background:var(--choco);color:var(--cream);border-radius:18px;padding:10px 16px;font-weight:700}
 .preview .price b{font-family:"Bricolage Grotesque";font-size:30px;display:block;line-height:1}
@@ -145,7 +159,7 @@ section.block{padding:110px 0}
 .tops{display:flex;flex-wrap:wrap;gap:10px}
 .tops label{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;background:var(--cream);box-shadow:inset 0 0 0 2px var(--line);font-weight:600;cursor:pointer;font-size:15px}
 .tops input{accent-color:var(--pink);width:18px;height:18px}
-.tops label:has(input:checked){box-shadow:inset 0 0 0 2px var(--pink);background:#FFE8EF}
+.tops label:has(input:checked){box-shadow:inset 0 0 0 2px var(--pink);background:#F8EBDA}
 .tops small{color:var(--choco-2);font-weight:500}
 .order{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}
 .order .note{font-size:14px;color:var(--choco-2);flex-basis:100%}
@@ -204,12 +218,13 @@ footer .logo{justify-content:center;margin-bottom:10px}
 <header id="header">
   <div class="wrap nav">
     <a class="logo" href="#top" aria-label="Baggli Glacier, retour en haut">
-      <b>Baggli</b><small>Glacier<br>Bouskoura</small>
+      <span class="badge"><b>Baggli</b><i>Gelato</i></span><small>Pure gelato<br>Casablanca</small>
     </a>
     <nav class="links" aria-label="Navigation principale">
       <a href="#parfums">Parfums</a>
+      <a href="#creations">Créations</a>
       <a href="#composer">Composer</a>
-      <a href="pots.html">Pots à emporter ✦</a>
+      <a href="pots.html">Pots 3D ✦</a>
       <a href="#infos">Horaires &amp; accès</a>
     </nav>
     <a class="btn btn-pink" href="#composer">Commander</a>
@@ -222,9 +237,9 @@ footer .logo{justify-content:center;margin-bottom:10px}
       <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
       <div class="wrap hero-grid">
         <div>
-          <span class="kicker"><i>✓</i> Ouvert tous les jours dès 11h</span>
+          <span class="kicker"><i>✓</i> Pure gelato · CIL &amp; Bouskoura</span>
           <h1>Une boule, deux boules… <em>trois</em> boules.</h1>
-          <p class="lead">Glaces artisanales premium : des grands classiques aux parfums qu'on ne trouve nulle part ailleurs, comme spéculoos ou réglisse. Des portions généreuses, au cœur de Bouskoura.</p>
+          <p class="lead">Gelato artisanal premium : des grands classiques aux parfums qu'on ne trouve nulle part ailleurs, comme spéculoos ou réglisse. Dans nos boutiques du CIL et de Bouskoura.</p>
           <div class="ctas">
             <a class="btn btn-pink" href="#composer">Composer ma glace</a>
             <a class="btn btn-ghost" href="pots.html">Pots à emporter</a>
@@ -252,6 +267,24 @@ footer .logo{justify-content:center;margin-bottom:10px}
         </div>
       </div>
       <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="block" id="creations" style="padding-top:10px">
+    <div class="wrap">
+      <div class="head reveal">
+        <div><div class="eyebrow">Bien plus que des boules</div><h2>Nos créations</h2></div>
+        <p>Pour un goûter, un anniversaire ou un dîner entre amis : tout est fait maison, sur commande ou en vitrine.</p>
+      </div>
+      <div class="crea reveal">
+        <a href="#composer" data-wa="fruits givrés"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="38" r="20" fill="#FF9A2E"/><path d="M14 34a18 6 0 0 0 36 0" fill="#FFE2B8"/><path d="M16 33c4-10 28-10 32 0" fill="#FFB65C"/><path d="M32 14c4-6 10-6 12-4-4 4-8 5-12 4z" fill="#6FAE3A"/></svg><h3>Fruits givrés</h3><p>Le fruit évidé, rempli de son sorbet.</p></a>
+        <a href="#composer" data-wa="un gâteau glacé"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="30" width="44" height="22" rx="4" fill="#F4ECE0"/><rect x="10" y="38" width="44" height="6" fill="#FF6F91"/><path d="M10 30c4-6 40-6 44 0" fill="#5A3426"/><circle cx="22" cy="24" r="4" fill="#E01E4E"/><circle cx="42" cy="24" r="4" fill="#E01E4E"/></svg><h3>Gâteaux glacés</h3><p>Pour les anniversaires, sur commande.</p></a>
+        <a href="#composer" data-wa="une bûche glacée"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 28h44a6 10 0 0 1 0 20H8z" fill="#7A4A2A"/><ellipse cx="52" cy="38" rx="6" ry="10" fill="#C68A4E"/><ellipse cx="52" cy="38" rx="3" ry="5" fill="#F4ECE0"/><path d="M8 28c10-4 20 4 30-2" stroke="#F4ECE0" stroke-width="3" fill="none"/></svg><h3>Bûches</h3><p>Le dessert glacé des fêtes.</p></a>
+        <a href="#composer" data-wa="des cubes glacés"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 10l20 10v22L32 54 12 42V20z" fill="#5A3426"/><path d="M32 10l20 10-20 10-20-10z" fill="#8A5A3B"/><path d="M32 30v24L12 42V20z" fill="#3F241B"/></svg><h3>Cubes</h3><p>Bouchées glacées enrobées.</p></a>
+        <a href="pots.html" class="feat"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 22h36l-4 32H18z" fill="#FFF6EA"/><rect x="11" y="16" width="42" height="8" rx="3" fill="#C9A063"/><circle cx="32" cy="38" r="8" fill="#151112"/></svg><h3>Pots ✦</h3><p>À emporter. Découvre-les en 3D →</p></a>
+        <a href="#composer" data-wa="des verrines glacées"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 12h28l-4 42H22z" fill="#fff" stroke="#3F241B" stroke-width="2"/><path d="M19.5 26h25l-1 12h-23z" fill="#FFE14D"/><path d="M20.6 38h22.8l-1 10H21.6z" fill="#A8CF6B"/><path d="M19 18h26l-.6 8H19.6z" fill="#FF6F91"/></svg><h3>Verrines</h3><p>Glace, coulis et crumble en couches.</p></a>
+        <a href="#composer" data-wa="des bâtonnets glacés"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="36" rx="12" fill="#FF6F91"/><path d="M20 30h24v2a12 12 0 0 1-24 0z" fill="#5A3426"/><rect x="29" y="42" width="6" height="16" rx="3" fill="#E9C99F"/></svg><h3>Bâtonnets</h3><p>Citron, fraise, chocolat.</p></a>
+      </div>
     </div>
   </section>
 
@@ -284,12 +317,17 @@ footer .logo{justify-content:center;margin-bottom:10px}
             <div class="tops" id="tops"></div>
           </div>
           <div class="step">
+            <h3><i>4</i> Retrait à</h3>
+            <div class="seg" role="group" aria-label="Boutique de retrait" style="margin-bottom:18px">
+              <button type="button" data-pick="Bouskoura" aria-pressed="true">Bouskoura</button>
+              <button type="button" data-pick="CIL" aria-pressed="false">CIL</button>
+            </div>
             <div class="order">
               <a class="btn btn-wa" id="waOrder" href="#" target="_blank" rel="noopener">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>
                 Commander sur WhatsApp
               </a>
-              <a class="btn btn-ghost" href="tel:+212808575452">Appeler</a>
+              <a class="btn btn-ghost" id="callBtn" href="tel:+212808575452">Appeler</a>
               <span class="note">Paiement sur place. Ta commande est prête quand tu arrives.</span>
             </div>
           </div>
@@ -305,10 +343,12 @@ footer .logo{justify-content:center;margin-bottom:10px}
         <cite>Avis Google d'une cliente · Local Guide</cite>
       </div>
       <div class="stats">
-        <a class="stat" href="https://www.google.com/maps/place/Baggli+glacier+-+bouskoura/@33.4768207,-7.6036399,17z" target="_blank" rel="noopener" style="text-decoration:none">
-          <b>45+</b><span>avis sur Google · laisse le tien ★</span>
+        <a class="stat" href="https://www.instagram.com/baggli_puregelato/" target="_blank" rel="noopener" style="text-decoration:none">
+          <b>18,7k</b><span>gourmands nous suivent sur Instagram · @baggli_puregelato</span>
         </a>
-        <div class="stat"><b>14</b><span>parfums en vitrine, des classiques aux plus atypiques</span></div>
+        <a class="stat" href="https://www.google.com/maps/place/Baggli+glacier+-+bouskoura/@33.4768207,-7.6036399,17z" target="_blank" rel="noopener" style="text-decoration:none">
+          <b>2</b><span>boutiques à Casablanca · laisse ton avis Google ★</span>
+        </a>
       </div>
     </div>
   </section>
@@ -323,12 +363,17 @@ footer .logo{justify-content:center;margin-bottom:10px}
           <ul class="hours" id="hours"></ul>
         </div>
         <div class="box reveal">
-          <h3>Nous trouver</h3>
-          <div class="contact-lines">
-            <a href="https://www.google.com/maps/dir/?api=1&destination=33.4768207,-7.6036399" target="_blank" rel="noopener"><span class="ic">📍</span>Bouskoura, Casablanca · Itinéraire</a>
-            <a href="tel:+212808575452"><span class="ic">📞</span>08 08 57 54 52</a>
+          <h3>Nos boutiques</h3>
+          <div class="shops" role="group" aria-label="Choisir une boutique">
+            <button type="button" data-shop="0" aria-pressed="true">Bouskoura</button>
+            <button type="button" data-shop="1" aria-pressed="false">CIL · Casablanca</button>
           </div>
-          <div class="map"><iframe title="Carte Baggli Glacier Bouskoura" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=33.4768207,-7.6036399&z=16&output=embed"></iframe></div>
+          <div class="contact-lines">
+            <a id="shopDir" href="#" target="_blank" rel="noopener"><span class="ic">📍</span><span id="shopAddr"></span></a>
+            <a id="shopTel" href="#"><span class="ic">📞</span><span id="shopTelTxt"></span></a>
+            <a href="https://www.instagram.com/baggli_puregelato/" target="_blank" rel="noopener"><span class="ic">📸</span>@baggli_puregelato</a>
+          </div>
+          <div class="map"><iframe id="shopMap" title="Carte de la boutique Baggli" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div>
         </div>
       </div>
     </div>
@@ -336,8 +381,8 @@ footer .logo{justify-content:center;margin-bottom:10px}
 </main>
 
 <footer>
-  <div class="logo"><b>Baggli</b><small>Glacier<br>Bouskoura</small></div>
-  Maquette de démonstration proposée à Baggli Glacier · site non officiel<br>Prix, horaires et parfums indicatifs
+  <div class="logo"><span class="badge"><b>Baggli</b><i>Gelato</i></span><small>Pure gelato<br>Casablanca</small></div>
+  Maquette de démonstration proposée à Baggli · site non officiel<br>Prix et parfums indicatifs
 </footer>
 
 <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">
@@ -351,7 +396,7 @@ footer .logo{justify-content:center;margin-bottom:10px}
   var WA='212600000000';                       // numero WhatsApp du glacier
   var PRICES={1:25,2:45,3:60};                 // prix par nombre de boules (DH)
   var TOPS=[{id:'chantilly',n:'Chantilly maison',p:8},{id:'sauce',n:'Sauce chocolat',p:8},{id:'pista',n:'Éclats de pistache',p:12},{id:'cerise',n:'Cerise amarena',p:6}];
-  var HOURS=[['Lundi','11:00','00:00'],['Mardi','11:00','00:00'],['Mercredi','11:00','00:00'],['Jeudi','11:00','00:00'],['Vendredi','11:00','00:30'],['Samedi','11:00','00:30'],['Dimanche','11:00','00:00']];
+  var HOURS=[['Lundi',null,null],['Mardi','11:00','00:00'],['Mercredi','11:00','00:00'],['Jeudi','11:00','00:00'],['Vendredi','11:00','00:30'],['Samedi','11:00','00:30'],['Dimanche','11:00','00:00']];
   var F=[
     {id:'stracia',n:'Stracciatella',d:'Crème fraîche et copeaux de chocolat noir.',c:'#FBF3E6',t:'classique',sp:'#3F241B'},
     {id:'pistache',n:'Pistache',d:'Pistache torréfiée, crémeuse et intense.',c:'#A8CF6B',t:'classique'},
@@ -452,7 +497,9 @@ footer .logo{justify-content:center;margin-bottom:10px}
   });
 
   /* ====== composer ====== */
-  var state={base:'cornet',scoops:[],tops:{}};
+  var state={base:'cornet',scoops:[],tops:{},shop:'Bouskoura'};
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b)return;state.shop=b.dataset.pick;[].slice.call(document.querySelectorAll('[data-pick]')).forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('#callBtn').href=state.shop==='CIL'?'tel:+212522399411':'tel:+212808575452';draw()});
+  [].slice.call(document.querySelectorAll('[data-wa]')).forEach(function(a){a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Bonjour Baggli ! Je voudrais commander '+a.dataset.wa+'. Pouvez-vous me donner les parfums et les prix ?');a.target='_blank';a.rel='noopener'});
   var build=$('#build'),chips=$('#chips'),picked=$('#picked'),totalEl=$('#total'),waBtn=$('#waOrder');
   chips.innerHTML=F.map(function(f){return '<button type="button" class="chip" data-add="'+f.id+'"><i style="background:'+f.c+'"></i>'+f.n+'</button>'}).join('');
   $('#tops').innerHTML=TOPS.map(function(t){return '<label><input type="checkbox" value="'+t.id+'">'+t.n+' <small>+'+t.p+' DH</small></label>'}).join('');
@@ -478,7 +525,7 @@ footer .logo{justify-content:center;margin-bottom:10px}
       var msg='Bonjour Baggli ! Je voudrais : '+(state.base==='pot'?'un pot':'un cornet')+' '+state.scoops.length+' boule'+(state.scoops.length>1?'s':'')+' ('+state.scoops.map(function(id){return byId[id].n}).join(', ')+')';
       var tp=TOPS.filter(function(x){return state.tops[x.id]}).map(function(x){return x.n.toLowerCase()});
       if(tp.length)msg+=' avec '+tp.join(', ');
-      msg+='. Total : '+t+' DH. Merci !';
+      msg+='. Retrait à la boutique '+state.shop+'. Total : '+t+' DH. Merci !';
       waBtn.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);waBtn.removeAttribute('disabled');waBtn.setAttribute('aria-disabled','false');
     }else{waBtn.href='#';waBtn.setAttribute('disabled','');waBtn.setAttribute('aria-disabled','true')}
   }
@@ -504,14 +551,30 @@ footer .logo{justify-content:center;margin-bottom:10px}
 
   /* ====== horaires + ouvert maintenant ====== */
   var now=new Date(),di=(now.getDay()+6)%7;
-  $('#hours').innerHTML=HOURS.map(function(h,i){return '<li class="'+(i===di?'today':'')+'"><span>'+h[0]+'</span><span>'+h[1].replace(':','h')+' – '+h[2].replace(':','h')+'</span></li>'}).join('');
+  function hh(s){return s.replace(':','h')}
+  $('#hours').innerHTML=HOURS.map(function(h,i){return '<li class="'+(i===di?'today':'')+'"><span>'+h[0]+'</span><span>'+(h[1]?hh(h[1])+' – '+hh(h[2]):'Fermé')+'</span></li>'}).join('');
   function mins(s){var a=s.split(':');return +a[0]*60+ +a[1]}
   var m=now.getHours()*60+now.getMinutes(),open=false,prev=HOURS[(di+6)%7],cur=HOURS[di];
-  var o=mins(cur[1]),c=mins(cur[2]);if(c<=o)c+=1440;
-  if(m>=o&&m<c)open=true;
-  var pc=mins(prev[2]);if(pc<mins(prev[1])&&m<pc)open=true;
+  if(cur[1]){var o=mins(cur[1]),c=mins(cur[2]);if(c<=o)c+=1440;if(m>=o&&m<c)open=true}
+  if(prev[1]){var pc=mins(prev[2]);if(pc<mins(prev[1])&&m<pc)open=true}
+  var next=cur[1]&&m<mins(cur[1])?'aujourd’hui à '+hh(cur[1]):(function(){for(var j=1;j<8;j++){var h=HOURS[(di+j)%7];if(h[1])return (j===1?'demain':h[0].toLowerCase())+' à '+hh(h[1])}return ''})();
   var pill=$('#openPill');pill.classList.toggle('on',open);
-  pill.querySelector('span').textContent=open?'Ouvert en ce moment':'Fermé · ouvre à '+cur[1].replace(':','h');
+  pill.querySelector('span').textContent=open?'Ouvert en ce moment':'Fermé · ouvre '+next;
+
+  /* ====== boutiques ====== */
+  var SHOPS=[
+    {n:'Bouskoura',a:'Centre commercial La Promenade, Bouskoura',tel:'+212808575452',tt:'08 08 57 54 52',q:'33.4768207,-7.6036399'},
+    {n:'CIL',a:"5 rue de l'Atlas, CIL, Casablanca",tel:'+212522399411',tt:'05 22 39 94 11',q:encodeURIComponent("5 rue de l'Atlas, CIL, Casablanca")}
+  ];
+  function setShop(i){
+    var s=SHOPS[i];
+    $('#shopAddr').textContent=s.a+' · Itinéraire';$('#shopDir').href='https://www.google.com/maps/dir/?api=1&destination='+s.q;
+    $('#shopTel').href='tel:'+s.tel;$('#shopTelTxt').textContent=s.tt;
+    $('#shopMap').src='https://www.google.com/maps?q='+s.q+'&z=16&output=embed';
+    [].slice.call(document.querySelectorAll('[data-shop]')).forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.shop===i)});
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-shop]');if(b)setShop(+b.dataset.shop)});
+  setShop(0);
 
   /* ====== apparitions ====== */
   var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
