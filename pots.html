@@ -470,7 +470,7 @@ canvas#gl.hover{cursor:pointer}
     zoomT+=((zoomOn?1:0)-zoomT)*Math.min(1,dt*4);var z=sm(zoomT);
 
     /* placement */
-    var px=mobile?0:1.35,py=mobile?.95:-.05;
+    var px=mobile?0:(camera.aspect<1.45?1.75:1.35),py=mobile?.95:-.05;
     world.position.set(lerp(px,0,fin),py,0);
     var sc=(1-fl*.12)*(1-fin);
     pot.scale.setScalar(Math.max(.001,sc));
@@ -502,7 +502,7 @@ canvas#gl.hover{cursor:pointer}
     });
 
     /* camera */
-    var tw=.5735*camera.aspect,cz=mobile?Math.max(9.2,3.3/tw):7.6,fz=mobile?Math.max(11,5.2/tw):10.5;
+    var tw=.5735*camera.aspect,cz=mobile?Math.max(9.2,3.3/tw):(camera.aspect<1.45?9:7.6),fz=mobile?Math.max(11,5.2/tw):10.5;
     camPos.set(mouse.x*.25,.35-mouse.y*.15,cz);camLook.set(0,mobile?.25:0,0);
     if(fin>0){camPos.z=lerp(cz,fz,fin);camLook.y=lerp(camLook.y,mobile?-.9:0,fin)}
     if(z>0){var tx=world.position.x,ty=world.position.y,ox=mobile?0:1.1,oy=mobile?-.9:0;camPos.lerp(new THREE.Vector3(tx+ox,ty+3.3+oy,4.9),z);camLook.lerp(new THREE.Vector3(tx+ox,ty+.45+oy,0),z)}
