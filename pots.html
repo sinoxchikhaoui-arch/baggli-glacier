@@ -144,7 +144,7 @@ canvas#gl.hover{cursor:pointer}
     <section class="chap" data-k="0">
       <div class="eyebrow"><i></i>Nouveau · Collection maison</div>
       <h1>La glace Baggli, <em>à la maison.</em></h1>
-      <p>Nos parfums les plus aimés, en pots de 500 ml et 1 litre. Fais défiler pour faire tourner les pots et découvrir chaque parfum.</p>
+      <p>Nos parfums les plus aimés, en pots d’un demi-litre et d’un litre. Fais défiler pour faire tourner les pots et découvrir chaque parfum.</p>
       <div class="scroll-hint">Fais défiler <span>↓</span></div>
     </section>
     <div id="chaps"></div>
@@ -177,8 +177,8 @@ canvas#gl.hover{cursor:pointer}
   <h3 id="zName">Spéculoos</h3>
   <ul id="zIng"></ul>
   <div class="sizes" id="sizes">
-    <button type="button" data-s="0" aria-pressed="true">500 ml<small id="p0">85 DH</small></button>
-    <button type="button" data-s="1" aria-pressed="false">1 litre<small id="p1">150 DH</small></button>
+    <button type="button" data-s="0" aria-pressed="true">½ litre<small id="p0">100 DH</small></button>
+    <button type="button" data-s="1" aria-pressed="false">1 litre<small id="p1">200 DH</small></button>
   </div>
   <a class="btn btn-light" id="zWa" href="#" target="_blank" rel="noopener" style="width:100%;justify-content:center">Commander ce pot</a>
 </aside>
@@ -193,7 +193,7 @@ canvas#gl.hover{cursor:pointer}
 (function(){
   /* ===== donnees (a confirmer avec le glacier) ===== */
   var WA='212600000000';
-  var SIZES=[{n:'500 ml',p:85},{n:'1 litre',p:150}];
+  var SIZES=[{n:'½ litre',p:100},{n:'1 litre',p:200}];
   var F=[
     {id:'speculoos',n:'Spéculoos',c:'#C68A4E',glow:'#9A4F17',ink:'#3A1E0A',d:'Le biscuit caramélisé à la cannelle, transformé en glace onctueuse. Le parfum signature.',ing:['Biscuits spéculoos','Cannelle','Cassonade','Crème fraîche']},
     {id:'reglisse',n:'Réglisse',c:'#26202A',glow:'#4B2463',ink:'#F3E9FF',d:'Noire, intense, surprenante. Pour les palais curieux qui veulent autre chose.',ing:['Réglisse pure','Anis étoilé','Lait entier','Sucre de canne']},
@@ -211,7 +211,7 @@ canvas#gl.hover{cursor:pointer}
   F.forEach(function(f,i){
     chH+='<section class="chap" data-k="'+(i+1)+'"><div class="eyebrow"><i></i>Parfum 0'+(i+1)+' / 0'+N+'</div><h2>'+f.n+'</h2><p>'+f.d+'</p>'+
       '<div class="ing">'+f.ing.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'+
-      '<div class="row"><button class="btn btn-light act" type="button" data-open="'+i+'">Ouvrir le pot</button><span class="price">Pot 500 ml · <b>'+SIZES[0].p+' DH</b></span></div></section>';
+      '<div class="row"><button class="btn btn-light act" type="button" data-open="'+i+'">Ouvrir le pot</button><span class="price">Pot ½ litre · <b>'+SIZES[0].p+' DH</b></span></div></section>';
   });
   $('#chaps').outerHTML=chH;
   var chaps=[].slice.call(document.querySelectorAll('.chap'));
@@ -260,23 +260,35 @@ canvas#gl.hover{cursor:pointer}
 
   /* etiquette du pot */
   function spaced(ctx,txt,x,y,sp){var w=0,i;for(i=0;i<txt.length;i++)w+=ctx.measureText(txt[i]).width+sp;w-=sp;var cx=x-w/2;for(i=0;i<txt.length;i++){ctx.fillText(txt[i],cx+ctx.measureText(txt[i]).width/2,y);cx+=ctx.measureText(txt[i]).width+sp}}
+  /* vraie etiquette : gobelet carton blanc + rond caramel "PURE GELATO" */
   function labelTex(f){
     return canvasTex(2048,1024,function(ctx,w,h){
-      var g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,hexShade(f.c,1.08));g.addColorStop(1,hexShade(f.c,.86));
+      var g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#FBF8F3');g.addColorStop(1,'#EFE8DD');
       ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-      ctx.fillStyle=f.ink;ctx.globalAlpha=.1;
-      for(var i=0;i<40;i++){ctx.beginPath();ctx.arc((i*263)%w,(i*151)%h,8+(i%5)*6,0,7);ctx.fill()}
+      ctx.globalAlpha=.05;ctx.fillStyle='#7A6650';
+      for(var i=0;i<900;i++){ctx.fillRect((i*733)%w,(i*389)%h,2+(i%3),1)}
       ctx.globalAlpha=1;
-      ctx.fillStyle=f.ink;ctx.fillRect(0,70,w,10);ctx.fillRect(0,h-80,w,10);
       ctx.textAlign='center';ctx.textBaseline='middle';
       [1024,0,2048].forEach(function(cx){
-        badge(ctx,cx,330,190);
-        ctx.fillStyle=f.ink;
-        ctx.font='700 92px "Bricolage Grotesque", sans-serif';ctx.fillText(f.n.toUpperCase(),cx,640);
-        ctx.font='600 36px "Instrument Sans", sans-serif';spaced(ctx,'PURE GELATO · CASABLANCA',cx,740,6);
-        ctx.font='800 40px "Instrument Sans", sans-serif';ctx.fillText('500 ML',cx,860);
+        sticker(ctx,cx,440,300);
+        ctx.fillStyle='#8C6B48';
+        ctx.font='600 40px "Instrument Sans", sans-serif';spaced(ctx,f.n.toUpperCase(),cx,860,10);
       });
     });
+  }
+  function sticker(ctx,cx,cy,r){
+    ctx.save();
+    var g=ctx.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);g.addColorStop(0,'#D6AA7C');g.addColorStop(1,'#BF8F60');
+    ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle='#FFFFFF';ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(cx,cy,r*.9,0,7);ctx.stroke();
+    ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,r*.7,0,7);ctx.stroke();
+    ctx.fillStyle='#FFFFFF';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='600 '+Math.round(r*.105)+'px "Instrument Sans", sans-serif';
+    var txt='PURE GELATO · PURE GELATO · PURE GELATO · ',rr=r*.8,n=txt.length;
+    for(var i=0;i<n;i++){var a=-Math.PI/2+i/n*Math.PI*2;ctx.save();ctx.translate(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);ctx.rotate(a+Math.PI/2);ctx.fillText(txt[i],0,0);ctx.restore()}
+    ctx.font=Math.round(r*.62)+'px "Great Vibes", cursive';ctx.fillText('Baggli',cx,cy+r*.04);
+    ctx.restore();
   }
   /* logo Baggli : rond noir, ecriture blanche, liseré doré */
   function badge(ctx,cx,cy,r){
@@ -291,11 +303,9 @@ canvas#gl.hover{cursor:pointer}
   }
   function lidTex(f){
     return canvasTex(512,512,function(ctx,w,h){
-      ctx.fillStyle='#151112';ctx.fillRect(0,0,w,h);
-      ctx.strokeStyle='#C9A063';ctx.lineWidth=6;ctx.beginPath();ctx.arc(256,256,226,0,7);ctx.stroke();
-      badge(ctx,256,236,150);
-      ctx.fillStyle='#C9A063';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.font='700 30px "Instrument Sans", sans-serif';ctx.fillText(f.n.toUpperCase(),256,440);
+      ctx.fillStyle='#F7F2EA';ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle='#D8CBB8';ctx.lineWidth=4;ctx.beginPath();ctx.arc(256,256,232,0,7);ctx.stroke();
+      sticker(ctx,256,256,170);
     });
   }
 
@@ -328,7 +338,7 @@ canvas#gl.hover{cursor:pointer}
     var u=g.userData;if(u.fi===fi||!TEX[fi])return;u.fi=fi;
     u.lab.map=TEX[fi];u.lab.needsUpdate=true;
     u.lidTop.map=LTEX[fi];u.lidTop.needsUpdate=true;
-    u.lidSide.color=new THREE.Color(0x151112);
+    u.lidSide.color=new THREE.Color(0xEFE8DE);
     u.creamMat.color=shade(F[fi].c,fi===4?.82:.62);
     while(u.top.children.length)u.top.remove(u.top.children[0]);
     var t=toppings(fi);t.position.y=H/2-.06;u.top.add(t);
