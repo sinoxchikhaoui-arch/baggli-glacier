@@ -35,7 +35,7 @@ header{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;
 .stage.dive{transform:scale(1.12);filter:blur(4px)}
 .light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 46%,rgba(255,244,228,.20),transparent 70%)}
 .words{position:absolute;inset:0;pointer-events:none}
-.words span{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.03em;line-height:.8;white-space:nowrap;color:rgba(255,255,255,.07);-webkit-text-stroke:2px var(--stroke);opacity:0;transition:opacity .7s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.words span{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.03em;line-height:.8;white-space:nowrap;color:transparent;opacity:0;transition:opacity .7s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .words span.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 canvas#gl.hover{cursor:pointer}
@@ -259,6 +259,24 @@ canvas#gl.hover{cursor:pointer}
       '<div class="row"><button class="btn btn-cream act" type="button" data-open="'+i+'">Ouvrir le pot</button><span class="price">½ litre · <b>'+SIZES[0].p+' DH</b></span></div></section>';
   });
   $('#words').innerHTML=wH;$('#scripts').innerHTML=sH;$('#infos').outerHTML=iH;
+  /* mots geants dessines au canvas : un seul contour net autour de chaque lettre, rien a l'interieur */
+  function drawWords(){
+    var dpr=Math.min(devicePixelRatio||1,2);
+    [].forEach.call(document.querySelectorAll('#words span'),function(sp){
+      var f=F[+sp.dataset.k-1],px=parseFloat(getComputedStyle(sp).fontSize),cv=sp.querySelector('canvas');
+      if(!cv){cv=document.createElement('canvas');sp.setAttribute('aria-label',f.n);sp.textContent='';sp.appendChild(cv)}
+      var c=cv.getContext('2d'),font='800 '+px*dpr+'px "Bricolage Grotesque",sans-serif',txt=f.n.toUpperCase(),lw=Math.max(2,1.6*dpr);
+      c.font=font;if('letterSpacing' in c)c.letterSpacing=(-.03*px*dpr)+'px';
+      var m=c.measureText(txt),pad=lw*2+4,w=Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight+pad*2),h=Math.ceil(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent+pad*2);
+      cv.width=w;cv.height=h;cv.style.width=w/dpr+'px';cv.style.height=h/dpr+'px';cv.style.display='block';
+      c.font=font;if('letterSpacing' in c)c.letterSpacing=(-.03*px*dpr)+'px';c.textBaseline='alphabetic';c.lineJoin='round';
+      var x=pad+m.actualBoundingBoxLeft,y=pad+m.actualBoundingBoxAscent;
+      c.strokeStyle=f.ink?'rgba(42,34,8,.42)':'rgba(245,239,230,.55)';c.lineWidth=lw*2;c.strokeText(txt,x,y);
+      c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.fillText(txt,x,y);
+      c.globalCompositeOperation='source-over';c.fillStyle=f.ink?'rgba(42,34,8,.05)':'rgba(255,255,255,.07)';c.fillText(txt,x,y);
+    });
+  }
+  var wordsT;addEventListener('resize',function(){clearTimeout(wordsT);wordsT=setTimeout(drawWords,150)});
   var words=[].slice.call(document.querySelectorAll('#words span')),scripts=[].slice.call(document.querySelectorAll('#scripts span')),infos=[].slice.call(document.querySelectorAll('.info'));
   $('#dots').innerHTML=F.map(function(f,i){return '<button type="button" data-go="'+(i+1)+'" aria-label="'+f.n+'"><span>'+f.n+'</span></button>'}).join('');
   var dots=[].slice.call(document.querySelectorAll('#dots button'));
@@ -408,21 +426,139 @@ canvas#gl.hover{cursor:pointer}
   var M={};
   function mat(c,r){var k=c+'|'+r;if(!M[k])M[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(c).multiplyScalar(.8),roughness:r==null?.6:r});return M[k]}
   var WHITE=new THREE.MeshStandardMaterial({color:0xFFFFFF,roughness:.55});
-  var ST={};
-  function sliceTex(rind,pith,flesh){var k=rind+flesh;if(!ST[k])ST[k]=canvasTex(256,256,function(c){c.fillStyle=pith;c.fillRect(0,0,256,256);c.fillStyle=rind;c.beginPath();c.arc(128,128,124,0,7);c.fill();c.fillStyle=pith;c.beginPath();c.arc(128,128,108,0,7);c.fill();for(var i=0;i<9;i++){var a=i/9*Math.PI*2;c.fillStyle=flesh;c.beginPath();c.moveTo(128,128);c.arc(128,128,100,a+.06,a+Math.PI*2/9-.06);c.closePath();c.fill()}});return ST[k]}
-  function slice(s,rind,pith,flesh,rc){var t=sliceTex(rind,pith,flesh),fm=new THREE.MeshStandardMaterial({map:t,roughness:.4});return new THREE.Mesh(new THREE.CylinderGeometry(.3*s,.3*s,.05*s,32),[mat(rc,.5),fm,fm])}
-  /* ingredients en 3D */
+  /* ===== ingredients en 3D, detailles (geometries et textures creees une seule fois) ===== */
+  var GEO={},MT={},TX={};
+  function once(store,k,f){return store[k]||(store[k]=f())}
+  function tx(k,w,h,draw){return once(TX,k,function(){return canvasTex(w,h,draw)})}
+  function std(o){return new THREE.MeshStandardMaterial(o)}
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  /* petites bosses de peau d'agrume / grain */
+  function dimple(){return tx('dimple',256,256,function(c){c.fillStyle='#808080';c.fillRect(0,0,256,256);for(var i=0;i<1600;i++){c.fillStyle=Math.random()<.5?'rgba(0,0,0,.2)':'rgba(255,255,255,.14)';c.beginPath();c.arc(Math.random()*256,Math.random()*256,.8+Math.random()*2.2,0,7);c.fill()}})}
+  function ext(shape,depth,bev,seg){var g=new THREE.ExtrudeGeometry(shape,{depth:depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:seg||3,curveSegments:40});g.translate(0,0,-depth/2);return g}
+  function rrect(w,h,r){var s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+  /* texture d'une face plate (UV = coordonnees x,y de la forme) */
+  function faceUV(t,w,h){t.repeat.set(1/w,1/h);t.offset.set(.5,.5);return t}
+
+  /* --- agrumes : rondelle avec ecorce, ziste blanc, quartiers et pulpe --- */
+  var CIT={lemon:{rind:'#E9C230',pith:'#FBF3D4',flesh:'#F2D35A',juice:'#FFF2AE'},grapefruit:{rind:'#D97E3A',pith:'#F6DCCD',flesh:'#D2464F',juice:'#EE8C86'}};
+  function citrusTex(k){var C=CIT[k];return tx('cit'+k,512,512,function(c){
+    var M=256;c.fillStyle=C.rind;c.fillRect(0,0,512,512);
+    c.fillStyle=C.pith;c.beginPath();c.arc(M,M,234,0,7);c.fill();
+    var n=k==='lemon'?9:11;
+    for(var i=0;i<n;i++){var a0=i/n*Math.PI*2+.05,a1=(i+1)/n*Math.PI*2-.05,am=(a0+a1)/2;
+      c.save();c.beginPath();c.moveTo(M+Math.cos(am)*18,M+Math.sin(am)*18);c.arc(M,M,220,a0,a1);c.closePath();
+      var g=c.createRadialGradient(M,M,12,M,M,220);g.addColorStop(0,C.juice);g.addColorStop(.55,C.flesh);g.addColorStop(1,C.flesh);c.fillStyle=g;c.fill();c.clip();
+      for(var j=0;j<90;j++){var a=rnd(a0,a1),d=rnd(28,212);c.save();c.translate(M+Math.cos(a)*d,M+Math.sin(a)*d);c.rotate(a);c.fillStyle=Math.random()<.55?'rgba(255,255,255,.3)':'rgba(120,40,0,.08)';c.beginPath();c.ellipse(0,0,rnd(8,17),rnd(2.2,4),0,0,7);c.fill();c.restore()}
+      c.restore()}
+    c.fillStyle=C.pith;c.beginPath();c.arc(M,M,15,0,7);c.fill();
+  })}
+  function citrusMats(k){return once(MT,'cit'+k,function(){var t=faceUV(citrusTex(k),.624,.624);return [std({map:t,roughness:.32}),std({color:CIT[k].rind,roughness:.5,bumpMap:dimple(),bumpScale:.003})]})}
+  function citrusSlice(k,half){
+    var g=once(GEO,'slice'+(half?'h':''),function(){var s=new THREE.Shape();if(half){s.moveTo(.3,0);s.absarc(0,0,.3,0,Math.PI,false);s.lineTo(.3,0)}else s.absarc(0,0,.3,0,Math.PI*2,false);return ext(s,.04,.012)});
+    return new THREE.Mesh(g,citrusMats(k));
+  }
+  /* citron entier (forme en fuseau avec ses deux petits bouts) */
+  function lemonProfile(t0,t1){var p=[];for(var i=0;i<=28;i++){var t=t0+(t1-t0)*i/28,r=.2*Math.pow(Math.sin(Math.PI*t),.72);if(t<.05||t>.95)r=Math.max(r*.6,.012);p.push(new THREE.Vector2(Math.max(.001,r),(t-.5)*.62))}return p}
+  function lemonRind(){return once(MT,'lemonRind',function(){return std({color:'#CC9C08',roughness:.42,bumpMap:dimple(),bumpScale:.015,side:THREE.DoubleSide})})}
+  function wholeLemon(){var m=new THREE.Mesh(once(GEO,'lemonW',function(){return new THREE.LatheGeometry(lemonProfile(0,1),40)}),lemonRind());m.rotation.z=Math.PI/2;var g=new THREE.Group();g.add(m);return g}
+  function halfLemon(){
+    var g=new THREE.Group();
+    var shell=new THREE.Mesh(once(GEO,'lemonH',function(){return new THREE.LatheGeometry(lemonProfile(.5,1),40)}),lemonRind());g.add(shell);
+    var cap=new THREE.Mesh(once(GEO,'lemonCap',function(){var s=new THREE.Shape();s.absarc(0,0,.3,0,Math.PI*2,false);return new THREE.ShapeGeometry(s,48)}),citrusMats('lemon')[0]);
+    cap.scale.setScalar(.2/.3);cap.rotation.x=Math.PI/2;cap.position.y=.001;g.add(cap);
+    return g;
+  }
+
+  /* --- pistache : coque entrouverte + amande verte et violette --- */
+  function nutTex(){return tx('nut',256,256,function(c){var g=c.createLinearGradient(0,0,256,0);g.addColorStop(0,'#6E9A32');g.addColorStop(.5,'#9BC24C');g.addColorStop(1,'#6E9A32');c.fillStyle=g;c.fillRect(0,0,256,256);
+    for(var i=0;i<26;i++){c.fillStyle='rgba(112,52,70,'+rnd(.25,.6)+')';c.beginPath();c.ellipse(rnd(0,256),rnd(0,256),rnd(10,36),rnd(6,18),rnd(0,3),0,7);c.fill()}
+    for(var j=0;j<300;j++){c.fillStyle='rgba(230,255,180,.18)';c.fillRect(rnd(0,256),rnd(0,256),2,1)}})}
+  function nutMesh(){var m=new THREE.Mesh(once(GEO,'nut',function(){var g=new THREE.SphereGeometry(.1,28,18),p=g.attributes.position,v=new THREE.Vector3();for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(1+.04*Math.sin(v.x*60)*Math.cos(v.z*50));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}),once(MT,'nut',function(){return std({map:nutTex(),roughness:.55})}));m.scale.set(.9,.8,1.45);return m}
+  function pistachio(){
+    var g=new THREE.Group();
+    if(Math.random()<.4){g.add(nutMesh());return g}
+    var shellM=once(MT,'shell',function(){return std({color:'#86663C',roughness:.85,bumpMap:dimple(),bumpScale:.006,side:THREE.DoubleSide})});
+    var hg=once(GEO,'shellHalf',function(){return new THREE.SphereGeometry(.125,28,18,0,Math.PI)});
+    var a=new THREE.Mesh(hg,shellM),b=new THREE.Mesh(hg,shellM);
+    a.scale.set(1,.82,1.45);b.scale.set(1,.82,1.45);
+    var pa=new THREE.Group(),pb=new THREE.Group();pa.add(a);pb.add(b);b.rotation.y=Math.PI;
+    pa.position.y=.03;pb.position.y=-.03;pa.rotation.x=-.22;pb.rotation.x=.22;
+    g.add(pa,pb);var n=nutMesh();n.scale.multiplyScalar(1.08);g.add(n);
+    return g;
+  }
+
+  /* --- speculoos : biscuit grave avec bord festonne --- */
+  function specTex(){return tx('spec',512,352,function(c){
+    c.fillStyle='#B87534';c.fillRect(0,0,512,352);
+    for(var i=0;i<900;i++){c.fillStyle=Math.random()<.5?'rgba(80,35,5,.12)':'rgba(255,210,150,.10)';c.fillRect(rnd(0,512),rnd(0,352),rnd(1,3),rnd(1,3))}
+    c.strokeStyle='rgba(70,30,5,.55)';c.lineWidth=7;c.strokeRect(30,30,452,292);
+    c.lineWidth=4;c.strokeRect(48,48,416,256);
+    c.fillStyle='rgba(70,30,5,.5)';for(var x=40;x<480;x+=24){c.beginPath();c.arc(x,18,6,0,7);c.fill();c.beginPath();c.arc(x,334,6,0,7);c.fill()}
+    c.lineWidth=5;c.strokeStyle='rgba(70,30,5,.5)';
+    for(var k=0;k<5;k++){var cx=110+k*73;c.beginPath();c.moveTo(cx,120);c.lineTo(cx+18,176);c.lineTo(cx,232);c.lineTo(cx-18,176);c.closePath();c.stroke()}
+  })}
+  function biscuit(){
+    if(Math.random()<.25){var cr=new THREE.Mesh(once(GEO,'crumb',function(){return new THREE.DodecahedronGeometry(.05,0)}),once(MT,'crumb',function(){return std({color:'#7A4316',roughness:.9})}));cr.scale.set(rnd(.7,1.4),rnd(.5,1),rnd(.7,1.3));var g0=new THREE.Group();g0.add(cr);return g0}
+    var m=new THREE.Mesh(once(GEO,'bisc',function(){return ext(rrect(.5,.34,.035),.05,.012)}),once(MT,'bisc',function(){var t=faceUV(specTex(),.524,.364);return [std({map:t,roughness:.85,bumpMap:t,bumpScale:.012}),std({color:'#5E300E',roughness:.9})]}));
+    var g=new THREE.Group();g.add(m);return g;
+  }
+
+  /* --- reglisse : roulette en spirale ou baton --- */
+  function licorice(){
+    var mat2=once(MT,'lico',function(){return std({color:'#120B0E',roughness:.28,metalness:.05})});
+    var g=new THREE.Group();
+    if(Math.random()<.6){
+      g.add(new THREE.Mesh(once(GEO,'spiral',function(){var pts=[];for(var i=0;i<=120;i++){var t=i/120,a=t*Math.PI*2*3.2,r=.03+t*.15;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),220,.026,10,false)}),mat2));
+      var dot=new THREE.Mesh(once(GEO,'licoDot',function(){return new THREE.CylinderGeometry(.04,.04,.06,20)}),once(MT,'licoDot',function(){return std({color:'#E7A6B8',roughness:.4})}));dot.rotation.x=Math.PI/2;g.add(dot);
+    }else{
+      var st=new THREE.Mesh(once(GEO,'licoStick',function(){var g2=new THREE.CylinderGeometry(.045,.045,.8,8,24),p=g2.attributes.position,v=new THREE.Vector3();for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var a=v.y*9,c=Math.cos(a),s=Math.sin(a);p.setXYZ(i,v.x*c-v.z*s,v.y,v.x*s+v.z*c)}g2.computeVertexNormals();return g2}),mat2);g.add(st);
+    }
+    return g;
+  }
+
+  /* --- stracciatella : eclats et carres de chocolat noir, petites boules de glace mouchetee --- */
+  function chocoMat(){return once(MT,'choco',function(){return std({color:'#170A05',roughness:.32,metalness:.05})})}
+  function shardGeo(i){return once(GEO,'shard'+i,function(){var s=new THREE.Shape(),n=5+Math.floor(Math.random()*3);for(var j=0;j<n;j++){var a=j/n*Math.PI*2+rnd(-.25,.25),r=rnd(.08,.18);j?s.lineTo(Math.cos(a)*r,Math.sin(a)*r*.7):s.moveTo(Math.cos(a)*r,Math.sin(a)*r*.7)}s.closePath();return ext(s,.018,.006,2)})}
+  function speckTex(){return tx('speck',256,256,function(c){c.fillStyle='#F4ECDF';c.fillRect(0,0,256,256);for(var i=0;i<140;i++){c.fillStyle='rgba(40,20,12,'+rnd(.6,.95)+')';c.save();c.translate(rnd(0,256),rnd(0,256));c.rotate(rnd(0,3));c.fillRect(0,0,rnd(3,9),rnd(1.5,3));c.restore()}})}
+  function choco(){
+    var g=new THREE.Group(),r=Math.random();
+    if(r<.45)g.add(new THREE.Mesh(shardGeo(Math.floor(Math.random()*6)),chocoMat()));
+    else if(r<.75){
+      var base=new THREE.Mesh(once(GEO,'barBase',function(){return ext(rrect(.32,.21,.02),.02,.005,2)}),chocoMat());g.add(base);
+      var sq=once(GEO,'barSq',function(){return ext(rrect(.088,.088,.012),.022,.009,3)});
+      for(var i=0;i<3;i++)for(var j=0;j<2;j++){var q=new THREE.Mesh(sq,chocoMat());q.position.set((i-1)*.1,(j-.5)*.1,.02);g.add(q)}
+    }else{var sc=new THREE.Mesh(LUMP,once(MT,'speck',function(){return std({map:speckTex(),roughness:.75})}));sc.scale.setScalar(.13);g.add(sc)}
+    return g;
+  }
+
+  /* --- fraise : forme de coeur, graines, collerette de feuilles --- */
+  function strawTex(){return tx('straw',256,256,function(c){var g=c.createLinearGradient(0,0,0,256);g.addColorStop(0,'#9E1B2C');g.addColorStop(.6,'#C9283B');g.addColorStop(1,'#E0485A');c.fillStyle=g;c.fillRect(0,0,256,256);
+    for(var y=8;y<256;y+=17)for(var x=(y/17%2)*8;x<256;x+=17){c.fillStyle='rgba(120,10,20,.5)';c.beginPath();c.ellipse(x,y,4,5,0,0,7);c.fill();c.fillStyle='#F1D27A';c.beginPath();c.ellipse(x,y,1.7,2.6,0,0,7);c.fill()}})}
+  function strawberry(){
+    var g=new THREE.Group();
+    var body=new THREE.Mesh(once(GEO,'strawB',function(){var p=[];for(var i=0;i<=24;i++){var t=i/24,r=.17*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.08)),.9)*(1-.35*t*t);p.push(new THREE.Vector2(Math.max(.002,t>.97?.04*(1-t)*30:r),-.2+t*.38))}return new THREE.LatheGeometry(p,32)}),once(MT,'strawB',function(){return std({map:strawTex(),roughness:.38,side:THREE.DoubleSide})}));
+    g.add(body);
+    var lf=new THREE.Mesh(once(GEO,'sepal',function(){var s=new THREE.Shape();for(var i=0;i<12;i++){var a=i/12*Math.PI*2,r=i%2?.04:.13;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}s.closePath();return ext(s,.008,.004,1)}),once(MT,'sepal',function(){return std({color:'#3E7A2C',roughness:.6})}));
+    lf.rotation.x=Math.PI/2;lf.position.y=.18;g.add(lf);
+    var stem=new THREE.Mesh(once(GEO,'stem',function(){return new THREE.CylinderGeometry(.01,.014,.07,6)}),once(MT,'sepal',function(){return std({color:'#3E7A2C'})}));stem.position.y=.22;g.add(stem);
+    return g;
+  }
+  /* --- feuille de menthe nervuree --- */
+  function mintTex(){return tx('mint',256,256,function(c){c.fillStyle='#4F8A3C';c.fillRect(0,0,256,256);c.strokeStyle='rgba(200,240,170,.45)';c.lineWidth=3;c.beginPath();c.moveTo(128,0);c.lineTo(128,256);c.stroke();c.lineWidth=2;for(var y=20;y<240;y+=30){c.beginPath();c.moveTo(128,y+20);c.quadraticCurveTo(170,y+5,230,y-10);c.moveTo(128,y+20);c.quadraticCurveTo(86,y+5,26,y-10);c.stroke()}})}
+  function mint(){var m=new THREE.Mesh(once(GEO,'mint',function(){var s=new THREE.Shape();s.moveTo(0,-.2);s.bezierCurveTo(.15,-.12,.14,.1,0,.2);s.bezierCurveTo(-.14,.1,-.15,-.12,0,-.2);return ext(s,.004,.003,1)}),once(MT,'mint',function(){var t=faceUV(mintTex(),.3,.42);return std({map:t,roughness:.55,side:THREE.DoubleSide})}));var g=new THREE.Group();g.add(m);return g}
+
   function piece(kind,s){
-    var m;
-    if(kind==='biscuit'){m=new THREE.Mesh(new THREE.BoxGeometry(.52*s,.07*s,.36*s),mat(0x9A5620,.75));var b=new THREE.Mesh(new THREE.BoxGeometry(.46*s,.075*s,.3*s),mat(0x7E4415,.8));b.position.y=.005;m.add(b)}
-    else if(kind==='licorice'){m=Math.random()<.5?new THREE.Mesh(new THREE.CylinderGeometry(.045*s,.045*s,.9*s,12),mat(0x080508,.5)):new THREE.Mesh(new THREE.TorusGeometry(.18*s,.045*s,10,40),mat(0x080508,.5))}
-    else if(kind==='lemon')m=slice(s,'#E3BC2C','#FFF6D8','#F4D762',0xE3BC2C);
-    else if(kind==='grapefruit')m=slice(s,'#E39A5C','#FBE7DE','#E48C88',0xE39A5C);
-    else if(kind==='pistachio'){m=new THREE.Mesh(new THREE.SphereGeometry(.13*s,18,12),mat(0x86B23E,.55));m.scale.set(1,.72,1.35);var sh=new THREE.Mesh(new THREE.SphereGeometry(.15*s,18,12,0,Math.PI),mat(0xD9C9A6,.7));sh.rotation.y=Math.PI/2;sh.position.x=.04;m.add(sh)}
-    else if(kind==='straw'){m=new THREE.Mesh(new THREE.SphereGeometry(.17*s,20,14),mat(0xC0283C,.4));m.scale.set(1,1.25,1);var lf=new THREE.Mesh(new THREE.ConeGeometry(.12*s,.08*s,6),mat(0x3F7A2E,.6));lf.position.y=.2*s;lf.rotation.x=Math.PI;m.add(lf)}
-    else if(kind==='mint'){m=new THREE.Mesh(new THREE.SphereGeometry(.2*s,16,10),mat(0x4C7A3A,.6));m.scale.set(1,.1,.5)}
-    else{m=Math.random()<.6?new THREE.Mesh(new THREE.BoxGeometry(.28*s,.03*s,.16*s),mat(0x2A1610,.45)):new THREE.Mesh(new THREE.SphereGeometry(.14*s,16,12),mat(0xFFF8EE,.8))}
-    return m;
+    var g;
+    if(kind==='biscuit')g=biscuit();
+    else if(kind==='licorice')g=licorice();
+    else if(kind==='lemon'){var r=Math.random();g=r<.5?(function(){var x=new THREE.Group();x.add(citrusSlice('lemon',false));return x})():r<.75?wholeLemon():halfLemon()}
+    else if(kind==='grapefruit'){g=new THREE.Group();g.add(citrusSlice('grapefruit',Math.random()<.4))}
+    else if(kind==='pistachio')g=pistachio();
+    else if(kind==='straw')g=strawberry();
+    else if(kind==='mint')g=mint();
+    else g=choco();
+    g.scale.setScalar(s);
+    return g;
   }
   function toppings(kind){var g=new THREE.Group();for(var i=0;i<7;i++){var p=piece(kind,.55),a=i/7*Math.PI*2,r=i?.45:0;p.position.set(Math.cos(a)*r,Math.random()*.06,Math.sin(a)*r);p.rotation.set(Math.random()*.6,Math.random()*6,Math.random()*.6);g.add(p)}return g}
   function daisy(s){var g=new THREE.Group(),pg=new THREE.SphereGeometry(1,10,6);for(var i=0;i<10;i++){var a=i/10*Math.PI*2,p=new THREE.Mesh(pg,WHITE);p.scale.set(.035*s,.012*s,.11*s);p.position.set(Math.sin(a)*.1*s,0,Math.cos(a)*.1*s);p.rotation.y=a;g.add(p)}var c=new THREE.Mesh(new THREE.SphereGeometry(.05*s,12,8),mat(0xF5C842,.5));c.scale.y=.6;g.add(c);return g}
@@ -495,6 +631,7 @@ canvas#gl.hover{cursor:pointer}
 
   var pot,pot2,cone1,cone2,verrine,heroText,heroObjs=[],line=[],floats=[],burst=[],amb=[];
   function build(){
+    drawWords();
     F.forEach(function(f,i){TEX[i]=labelTex(f)});LTEX=lidTex();
     pot=makePot(0);scene.add(pot);
     cone1=makeCone('#93A657','#E6D9C4');cone2=makeCone('#DDBE48','#D9958F');verrine=makeVerrine();pot2=makePot(1);
