@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Baggli · Pure Gelato</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="favicon-180.png">
 <meta name="description" content="Baggli Pure Gelato, Casablanca : nos glaces et nos pots à emporter en 3D. Maquette de démonstration.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1C1613">
@@ -296,6 +299,22 @@ canvas#gl.hover{cursor:pointer}
   function trackLen(){return Math.max(1,track.offsetHeight-innerHeight)}
   function goChapter(k){glideTo(k===0?0:track.offsetTop+(k+.4)/SEGS*trackLen())}
   document.addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();goChapter(+g.dataset.go)}});
+
+  /* ===== defilement automatique : sans action pendant 5 s, les parfums defilent un par un en aller-retour ===== */
+  var lastAct=performance.now(),autoUntil=0,autoDir=1,IDLE=5000;
+  function act(){lastAct=performance.now()}
+  ['wheel','touchstart','touchmove','keydown','pointerdown'].forEach(function(ev){addEventListener(ev,act,{passive:true})});
+  addEventListener('scroll',function(){if(performance.now()>autoUntil)act()},{passive:true});
+  function curChapter(){var s=(scrollY-track.offsetTop)/trackLen()*SEGS;return Math.max(0,Math.min(SEGS-1,Math.floor(s+.001)))}
+  setInterval(function(){
+    var now=performance.now();
+    if(now-lastAct<IDLE||document.hidden||going||zoomOn||wheel.classList.contains('on')||!$('#loader').classList.contains('done')||document.body.classList.contains('locked'))return;
+    var k=curChapter(),next;
+    if(k>N)return; /* tout en bas : le visiteur a fini, on ne bouge plus */
+    if(k===0){next=1;autoDir=1}
+    else{next=k+autoDir;if(next>N){autoDir=-1;next=N-1}else if(next<1){autoDir=1;next=2}}
+    autoUntil=now+2800;lastAct=now;goChapter(next);
+  },400);
 
   /* ===== transition « creme chantilly » vers le site ===== */
   var going=false;
