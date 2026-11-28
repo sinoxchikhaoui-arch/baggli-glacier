@@ -474,17 +474,47 @@ canvas#gl.hover{cursor:pointer}
     for(var i=0;i<26;i++){c.fillStyle='rgba(112,52,70,'+rnd(.25,.6)+')';c.beginPath();c.ellipse(rnd(0,256),rnd(0,256),rnd(10,36),rnd(6,18),rnd(0,3),0,7);c.fill()}
     for(var j=0;j<300;j++){c.fillStyle='rgba(230,255,180,.18)';c.fillRect(rnd(0,256),rnd(0,256),2,1)}})}
   function nutMesh(){var m=new THREE.Mesh(once(GEO,'nut',function(){var g=new THREE.SphereGeometry(.1,28,18),p=g.attributes.position,v=new THREE.Vector3();for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(1+.04*Math.sin(v.x*60)*Math.cos(v.z*50));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}),once(MT,'nut',function(){return std({map:nutTex(),roughness:.55})}));m.scale.set(.9,.8,1.45);return m}
-  function pistachio(){
+  /* demi-coque : amande allongee aux bouts pointus, avec de fines cotes dans la longueur */
+  function shellGeo(){return once(GEO,'shellH2',function(){
+    var g=new THREE.SphereGeometry(1,56,22,0,Math.PI*2,0,Math.PI/2),p=g.attributes.position,v=new THREE.Vector3();
+    for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);
+      var k=Math.pow(Math.max(0,1-v.x*v.x),.38),a=Math.atan2(v.y,v.z),rib=1+.022*Math.cos(a*18)+.012*Math.sin(v.x*9);
+      p.setXYZ(i,v.x*.21,v.y*.115*k*rib,v.z*.112*k*rib)}
+    g.computeVertexNormals();return g})}
+  function shellTex(){return tx('shellT',256,256,function(c){c.fillStyle='#E9DDB0';c.fillRect(0,0,256,256);
+    for(var i=0;i<700;i++){c.fillStyle=Math.random()<.6?'rgba(160,120,50,'+rnd(.08,.22)+')':'rgba(255,250,225,.25)';c.fillRect(rnd(0,256),rnd(0,256),rnd(1,2),rnd(3,12))}})}
+  function pistachioShell(){
     var g=new THREE.Group();
-    if(Math.random()<.4){g.add(nutMesh());return g}
-    var shellM=once(MT,'shell',function(){return std({color:'#86663C',roughness:.85,bumpMap:dimple(),bumpScale:.006,side:THREE.DoubleSide})});
-    var hg=once(GEO,'shellHalf',function(){return new THREE.SphereGeometry(.125,28,18,0,Math.PI)});
-    var a=new THREE.Mesh(hg,shellM),b=new THREE.Mesh(hg,shellM);
-    a.scale.set(1,.82,1.45);b.scale.set(1,.82,1.45);
-    var pa=new THREE.Group(),pb=new THREE.Group();pa.add(a);pb.add(b);b.rotation.y=Math.PI;
-    pa.position.y=.03;pb.position.y=-.03;pa.rotation.x=-.22;pb.rotation.x=.22;
-    g.add(pa,pb);var n=nutMesh();n.scale.multiplyScalar(1.08);g.add(n);
+    var m=once(MT,'shell2',function(){return std({map:shellTex(),color:'#C9B67C',roughness:.7,bumpMap:dimple(),bumpScale:.004,side:THREE.DoubleSide})});
+    /* coque du dessus : charniere a l'arriere, s'ouvre a l'avant */
+    var top=new THREE.Mesh(shellGeo(),m),hingeT=new THREE.Group();top.position.z=.1;hingeT.position.set(0,.012,-.1);hingeT.rotation.x=-.32;hingeT.add(top);
+    /* coque du dessous, plus plate */
+    var bot=new THREE.Mesh(shellGeo(),m);bot.scale.set(1,-.62,1);
+    var hingeB=new THREE.Group();bot.position.z=.1;hingeB.position.set(0,-.012,-.1);hingeB.rotation.x=.12;hingeB.add(bot);
+    var n=nutMesh();n.rotation.y=Math.PI/2;n.scale.set(.95,.95,1.3);n.position.set(-.01,.015,.01);
+    g.add(hingeT,hingeB,n);
     return g;
+  }
+  /* boule de glace pistache : creusee de sillons et de petits trous, comme une vraie boule a la cuillere */
+  function scoopTex(){return tx('scoopP',256,256,function(c){c.fillStyle='#B9D27E';c.fillRect(0,0,256,256);
+    for(var i=0;i<900;i++){c.fillStyle=Math.random()<.5?'rgba(80,110,30,.10)':'rgba(240,255,210,.14)';c.beginPath();c.arc(rnd(0,256),rnd(0,256),rnd(1,3),0,7);c.fill()}
+    for(var j=0;j<40;j++){c.fillStyle=Math.random()<.7?'rgba(95,130,40,.55)':'rgba(120,60,80,.45)';c.fillRect(rnd(0,256),rnd(0,256),rnd(2,4),rnd(2,4))}})}
+  function scoopGeo(){return once(GEO,'scoopP',function(){
+    var g=new THREE.SphereGeometry(1,72,54),p=g.attributes.position,v=new THREE.Vector3(),pits=[];
+    for(var q=0;q<26;q++){var t=Math.random()*Math.PI*2,u=Math.acos(rnd(-.2,1));pits.push([new THREE.Vector3(Math.sin(u)*Math.cos(t),Math.cos(u),Math.sin(u)*Math.sin(t)),rnd(.06,.12),rnd(.05,.09)])}
+    var grooves=[[.12,.0],[-.22,1.7],[.42,3.1]];
+    for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var a=Math.atan2(v.z,v.x),r=1;
+      grooves.forEach(function(gr){var y0=gr[0]+.08*Math.sin(a*2+gr[1]),d=(v.y-y0)/.06,w=.45+.55*Math.sin(a+gr[1]);r-=.12*w*Math.exp(-d*d)});
+      pits.forEach(function(pt){var d=v.distanceTo(pt[0])/pt[1];if(d<2.5)r-=pt[2]*Math.exp(-d*d*2)});
+      r+=.012*Math.sin(v.x*23)*Math.sin(v.y*19)*Math.sin(v.z*21);
+      var y=v.y<-.75?-.75-(v.y+.75)*.25:v.y;
+      p.setXYZ(i,v.x*r,y*r,v.z*r)}
+    g.computeVertexNormals();return g})}
+  function pistachioScoop(){var m=new THREE.Mesh(scoopGeo(),once(MT,'scoopP',function(){return std({map:scoopTex(),color:'#A6C46A',roughness:.42})}));m.scale.setScalar(.15);var g=new THREE.Group();g.add(m);return g}
+  function pistachio(){
+    var r=Math.random();
+    if(r<.35){var g=new THREE.Group();g.add(nutMesh());return g}
+    return r<.75?pistachioShell():pistachioScoop();
   }
 
   /* --- speculoos : biscuit grave avec bord festonne --- */
